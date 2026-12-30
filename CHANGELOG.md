@@ -3,6 +3,14 @@
 ## Services v2
 
 ```log
+2.4.0 - 2026/12/30
+chore(sync): merge upstream 2.2.2-2.2.7 (Trixie support, OpenSearch 3.x, Kong 3.17, sharded CI sample)
+feat(mariadb): make 13.1 the default version (installs the latest 13.1 patch, 13.1.2)
+feat(redis): add 8.12 as the default version (installs the latest 8.12 patch, 8.12.2)
+ci: restore java to the sampled shard test matrix
+fix(php): keep the PHP 8.5 platform default and overwrite webserver configs on reinstall
+fix(services): preserve PostgreSQL 18, Python 3.13 and quoted numeric versions
+
 2.3.3 - 2026/10/21
 feat(php): make 8.5 the default platform version (vhost template, server scripthandler and /usr/bin/php symlink)
 
@@ -18,6 +26,35 @@ feat(postgresql): add 18 as the default catalog version
 feat(redis): add 8.10 as the default catalog version
 feat(mariadb): add 13.0 as the default catalog version and drop the 10.6 EOL pin
 ci: read the fork catalog in the service test job
+
+2.2.7 - 2026/12/22
+feat(opensearch): enable OpenSearch 3.x on v2 and drop unsupported 2.x versions
+
+2.2.6 - 2026/12/22
+feat(kong): install Kong 3.17 from native Debian Trixie packages (Issue #91)
+
+2.2.5 - 2026/12/22
+fix(mariadb): keep only trixie-supported versions on v2
+fix(kong): drop bookworm package fallback from v2
+fix(ruby): install patched webrick gem for Ruby 2.4+
+
+2.2.4 - 2026/12/22
+feat(mariadb): add 13.1 and support trixie via bookworm packages
+fix(mariadb): drop EOL 10.6 version and refresh apt index
+fix(redis): use the new repository signing key URL
+fix(vector): update setup script invocation and refresh apt index
+fix(kong): support trixie via bookworm packages and refresh apt index
+fix(ruby): drop unsupported 1.8 version
+docs: document the Debian base image for each repository branch
+
+2.2.3 - 2026/12/22
+fix(ci): shard service test matrix to stay under GitHub's 256-job limit (Issue #80)
+feat(ci): test a nightly version sample and allow the full catalog on demand
+fix(python): quote the 3.10 version so YAML keeps it as a string
+chore(java): remove duplicate zulu-jre-21 version
+
+2.2.2 - 2026/11/03
+fix(php): overwrite the webserver configs on reinstall
 
 2.2.1 - 2026/09/30
 fix(openssh): exempt the container own address, the default-route gateway when present and loopback from per-source penalties (Issue #82)

@@ -7,17 +7,16 @@ nature: solo
 type: database
 description: MariaDB is a community-developed, commercially supported fork of the MySQL relational database management system, intended to remain free and open-source software under the GNU General Public License.
 versions:
-  - "13.0"
+  - "13.1"
   - "12.3"
   - "11.8"
-  - "11.4"
-  - "10.11"
 portBindings:
   - 3306/tcp
 startCmd: /usr/bin/mariadbd-safe
 installCmdSteps:
   - curl -skL https://r.mariadb.com/downloads/mariadb_repo_setup | bash -s -- --mariadb-server-version=%version%
   - for f in /etc/apt/sources.list.d/mariadb.list /etc/apt/sources.list.d/mariadb.sources; do [ -f "$f" ] && sed -i '/# MariaDB MaxScale/,/^$/d' "$f"; done
+  - apt-get update -qq
   - install_packages mariadb-server mariadb-client
   - if [ ! -f "/usr/bin/mysql" ]; then ln -s /usr/bin/mariadb /usr/bin/mysql; fi
   - if [ ! -f "/usr/bin/mariadb-admin" ]; then ln -s /usr/bin/mariadb-admin /usr/bin/mysqladmin; fi

@@ -6,6 +6,7 @@ nature: solo
 type: database
 description: Redis is a source-available, in-memory storage, used as a distributed, in-memory key-value database, cache and message broker, with optional durability.
 versions:
+  - "8.12"
   - "8.10"
   - "7.2"
   - "7.0"
@@ -14,7 +15,7 @@ portBindings:
   - 6379/tcp
 startCmd: /usr/bin/redis-server /etc/redis/redis.conf
 installCmdSteps:
-  - curl -fsSL https://packages.redis.io/gpg | gpg --dearmor -o /usr/share/keyrings/redis-archive-keyring.gpg
+  - curl -fsSL https://packages.redis.io/keys/deb | gpg --dearmor --yes -o /usr/share/keyrings/redis-archive-keyring.gpg && chmod 644 /usr/share/keyrings/redis-archive-keyring.gpg
   - redisCodename=$(lsb_release -cs); if [ "$redisCodename" = "trixie" ]; then redisCodename=bookworm; fi; echo "deb [signed-by=/usr/share/keyrings/redis-archive-keyring.gpg] https://packages.redis.io/deb $redisCodename main" >/etc/apt/sources.list.d/redis.list
   - apt-get update -qq
   - versionTag=%version%; if [ -n "${versionTag}" ]; then versionTag="=6:${versionTag}*" ; fi; install_packages redis-server${versionTag} redis-tools${versionTag}

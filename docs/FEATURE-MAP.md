@@ -26,7 +26,7 @@ User installs php-webserver at any version from 5.6 to 8.5 (or `latest`/`legacy`
 **Flow:**
 
 1. `runtime/php-webserver/manifest.yml` — entry: passes `%version%`, `%primaryHostname%`, `%installableServiceAssetsDirPath%` to the install script; then chowns `/app/conf/php-webserver` and `/app/logs/php-webserver` and registers the two OS cron jobs
-2. `runtime/php-webserver/assets/install.sh` — `resolvePhpVersionChannel` maps the requested version to `latest` or `legacy`; `installModernPhpRuntimes` (OpenLiteSpeed + lsphp81–85 from repo.litespeed.sh) or `installLegacyPhpRuntimes` (Infinite apt repo with pinned GPG fingerprint + lsphp56/74/80); copies the matching httpd/vhost configs with hostname substitution
+2. `runtime/php-webserver/assets/install.sh` — `resolvePhpVersionChannel` maps the requested version to `latest` or `legacy`; `installModernPhpRuntimes` (OpenLiteSpeed + lsphp81–85 from repo.litespeed.sh) or `installLegacyPhpRuntimes` (Infinite apt repo with pinned GPG fingerprint + lsphp56/74/80); overwrites the matching httpd/vhost configs on each install with hostname substitution
 3. `runtime/php-webserver/assets/httpd_config.conf`, `primary.conf` (+ `legacy-*` variants) — server and vhost templates serving 8080/8443, PHP handler bound to lsphp85 (modern) / lsphp74 (legacy)
 4. `runtime/php-webserver/assets/install_test.sh` — verifies the version→channel mapping (run manually; no CI hook)
 5. Cron `AutoReloadPhpWebServerAfterHtaccessChange` (registered in step 1) — restarts the service when `.htaccess` files change under `/app/html`
@@ -68,12 +68,12 @@ User installs supabase-vector; it tails Infinite OS / Kong service logs, parses 
 
 ## Services CI (nightly install smoke test)
 
-Maintainers get a nightly GitHub Actions report: catalog services/versions are installed inside a real Infinite OS container and classified PASS / FAIL / SKIP (java is discovered and reported as SKIP, but excluded from the install matrix by fork decision to respect the 256-job GitHub Actions limit).
+Maintainers get a nightly GitHub Actions report: a sampled set of catalog services/versions is installed inside a real Infinite OS container and classified PASS / FAIL / SKIP; `workflow_dispatch` with `scope=all` tests every manifest version.
 
 **Flow:**
 
-1. `.github/workflows/ci-services.yml` (job `discover`) — embedded Python walks `database/`, `runtime/`, `webserver/`, `other/`, parses each `manifest.{json,yml,yaml}`, validates name/versions/portBindings/installCmdSteps, dedupes names, and emits the test matrix (`MATRIX`/`ALL_ITEMS` outputs; skip reasons recorded)
-2. `.github/workflows/ci-services.yml` (job `test`) — per matrix entry: resolves the newest `goinfinite/os` Docker tag, starts a container (2 CPU / 4 GB), waits for `os version` readiness, runs `os services create-installable -n <name> -v <version> -p <port>` under a 1500s outer timeout, bundles CLI output + container log tail into a per-item result artifact, and cleans up the container
+1. `.github/workflows/ci-services.yml` (job `discover`) — embedded Python walks `database/`, `runtime/`, `webserver/`, `other/`, parses each `manifest.{json,yml,yaml}`, validates name/versions/portBindings/installCmdSteps, dedupes names, selects the test scope (`sample` by default: up to 5 newest plus 1 oldest version per service, always keeping `latest`/`lts`/`legacy`; `all` when dispatched with `scope=all`), records unselected versions as `SKIP NotInTestSample`, partitions selected items into shards of at most 256 jobs and fails loudly if a shard exceeds that limit, and emits the shards plus the full item list (`SHARDS`/`ALL_ITEMS`/`SCOPE` outputs; skip reasons recorded)
+2. `.github/workflows/ci-services.yml` (job `test`) — expands one reusable-workflow call per shard (one shard at a time to keep global concurrency at 4); `.github/workflows/ci-service-test.yml` then expands one job per item, which checks out this repository, resolves the newest `goinfinite/os` Docker tag, starts a container (2 CPU / 4 GB) with the catalog mounted read-only at `/infinite/services`, waits for `os version` readiness, runs `os services create-installable -n <name> -v <version> -p <port>` under a 1500s outer timeout, bundles CLI output + container log tail into a per-item result artifact, and cleans up the container
 3. `.github/workflows/ci-services.yml` (job `report`) — merges artifacts with the discovery list, renders the Markdown summary table, and fails the run when any item failed
 4. The services themselves (`*/manifest.*`) are the fixtures under test; a matrix entry exists only because a manifest declares the version
 
@@ -85,7 +85,7 @@ Consumers pin the catalog to their Infinite OS version by cloning a branch inste
 
 **Flow:**
 
-1. `README.md` ("Cross-Version Support") — the mapping table: branch `v0` → OS v0.0.1–v0.1.5, `v1` → v0.1.7–v0.3.2, `v2` → v0.3.3+; all carry `manifestVersion: v1`
+1. `README.md` ("Cross-Version Support") — the mapping table: branch `v0` → OS v0.0.1–v0.1.5 (Debian 11 Bullseye), `v1` → v0.1.7–v0.3.2 (Debian 11 Bullseye), `v2` → v0.3.3+ (Debian 13 Trixie); all carry `manifestVersion: v1`
 2. *(external)* Infinite OS clones the selected branch at install time (`git fetch`-based; referenced to `goinfinite/os src/infra/services/servicesCmdRepo.go` from README)
 
 ---
