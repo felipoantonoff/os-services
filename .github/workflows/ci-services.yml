@@ -345,18 +345,19 @@ jobs:
               ] = resultData
 
           testScope = os.environ.get("TEST_SCOPE", "all")
+          scopeDescriptions = {
+              "sample": (
+                  "Test scope: `sample` (up to 5 newest versions and 1 oldest"
+                  " version per service, plus `latest`/`lts`/`legacy`)."
+              ),
+              "all": "Test scope: `all` (every valid manifest version).",
+          }
           summaryLines = []
           summaryLines.append("# Services CI Results")
           summaryLines.append("")
-          if testScope == "sample":
-              summaryLines.append(
-                  "Test scope: `sample` (up to 5 newest versions and 1 oldest"
-                  " version per service, plus `latest`/`lts`/`legacy`)."
-              )
-          else:
-              summaryLines.append(
-                  "Test scope: `all` (every valid manifest version)."
-              )
+          summaryLines.append(
+              scopeDescriptions.get(testScope, scopeDescriptions["all"])
+          )
           summaryLines.append("")
           summaryLines.append(
               "| Service | Type | Nature | Version | Port | Status | Details |"
