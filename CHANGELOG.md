@@ -5,7 +5,7 @@
 ```log
 2.4.0 - 2026/12/30
 chore(sync): merge upstream 2.2.2-2.2.7 (Trixie support, OpenSearch 3.x, Kong 3.17, sharded CI sample)
-feat(mariadb): make 13.1 the default version (installs the latest 13.1 patch, 13.1.2)
+feat(mariadb): make 12.3 the default LTS version (installs the latest 12.3 patch, 12.3.4) while 13.1 stays available
 feat(redis): add 8.12 as the default version (installs the latest 8.12 patch, 8.12.2)
 ci: restore java to the sampled shard test matrix
 fix(php): keep the PHP 8.5 platform default and overwrite webserver configs on reinstall
